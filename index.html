@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4F46E5">
-    <title>TaskTrack - Student</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <title>TaskTrack - Smart Study Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -41,16 +43,28 @@
         const db = firebase.firestore();
 
         // Icons
-        const Icon = ({ name }) => <i data-lucide={name}></i>;
+        const Plus = () => <i data-lucide="plus"></i>;
+        const Bell = () => <i data-lucide="bell"></i>;
+        const Calendar = () => <i data-lucide="calendar"></i>;
+        const BookOpen = () => <i data-lucide="book-open"></i>;
+        const Camera = () => <i data-lucide="camera"></i>;
+        const Check = () => <i data-lucide="check"></i>;
+        const Trash2 = () => <i data-lucide="trash-2"></i>;
+        const Clock = () => <i data-lucide="clock"></i>;
+        const X = () => <i data-lucide="x"></i>;
+        const RefreshCw = () => <i data-lucide="refresh-cw"></i>;
+        const Eye = () => <i data-lucide="eye"></i>;
+        const ChevronLeft = () => <i data-lucide="chevron-left"></i>;
+        const ChevronRight = () => <i data-lucide="chevron-right"></i>;
+        const Flame = () => <i data-lucide="flame"></i>;
+        const Target = () => <i data-lucide="target"></i>;
+        const AlertCircle = () => <i data-lucide="alert-circle"></i>;
+        const Download = () => <i data-lucide="download"></i>;
+        const Send = () => <i data-lucide="send"></i>;
 
         const App = () => {
             const [user, setUser] = useState(null);
             const [loading, setLoading] = useState(true);
-            const [authMode, setAuthMode] = useState('login');
-            const [email, setEmail] = useState('');
-            const [password, setPassword] = useState('');
-            const [name, setName] = useState('');
-            const [error, setError] = useState('');
 
             useEffect(() => {
                 const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -59,6 +73,28 @@
                 });
                 return unsubscribe;
             }, []);
+
+            if (loading) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
+                        <div className="text-white text-2xl">Loading...</div>
+                    </div>
+                );
+            }
+
+            if (!user) {
+                return <AuthScreen />;
+            }
+
+            return <MainApp user={user} />;
+        };
+
+        const AuthScreen = () => {
+            const [authMode, setAuthMode] = useState('login');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [name, setName] = useState('');
+            const [error, setError] = useState('');
 
             useEffect(() => {
                 lucide.createIcons();
@@ -91,112 +127,124 @@
                 }
             };
 
-            const handleLogout = () => {
-                auth.signOut();
-            };
-
-            if (loading) {
-                return (
-                    <div className="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
-                        <div className="text-white text-2xl">Loading...</div>
-                    </div>
-                );
-            }
-
-            if (!user) {
-                return (
-                    <div className="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center p-4">
-                        <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full">
-                            <div className="text-center mb-8">
-                                <h1 className="text-3xl font-bold text-gray-800 mb-2">📚 TaskTrack</h1>
-                                <p className="text-gray-600">Student Portal</p>
-                            </div>
-
-                            <div className="flex gap-2 mb-6">
-                                <button
-                                    onClick={() => setAuthMode('login')}
-                                    className={`flex-1 py-3 rounded-lg font-medium transition ${
-                                        authMode === 'login'
-                                            ? 'bg-indigo-600 text-white'
-                                            : 'bg-gray-100 text-gray-600'
-                                    }`}
-                                >
-                                    Login
-                                </button>
-                                <button
-                                    onClick={() => setAuthMode('signup')}
-                                    className={`flex-1 py-3 rounded-lg font-medium transition ${
-                                        authMode === 'signup'
-                                            ? 'bg-indigo-600 text-white'
-                                            : 'bg-gray-100 text-gray-600'
-                                    }`}
-                                >
-                                    Sign Up
-                                </button>
-                            </div>
-
-                            <form onSubmit={authMode === 'login' ? handleLogin : handleSignup} className="space-y-4">
-                                {authMode === 'signup' && (
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                                        <input
-                                            type="text"
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                                            required
-                                        />
-                                    </div>
-                                )}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                                    <input
-                                        type="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                                    <input
-                                        type="password"
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                                        required
-                                    />
-                                </div>
-                                {error && (
-                                    <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm">
-                                        {error}
-                                    </div>
-                                )}
-                                <button
-                                    type="submit"
-                                    className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700"
-                                >
-                                    {authMode === 'login' ? 'Login' : 'Create Account'}
-                                </button>
-                            </form>
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full">
+                        <div className="text-center mb-8">
+                            <h1 className="text-3xl font-bold text-gray-800 mb-2">📚 TaskTrack</h1>
+                            <p className="text-gray-600">Organize. Focus. Succeed.</p>
                         </div>
-                    </div>
-                );
-            }
 
-            return <HomeworkApp user={user} onLogout={handleLogout} />;
+                        <div className="flex gap-2 mb-6">
+                            <button
+                                onClick={() => setAuthMode('login')}
+                                className={`flex-1 py-3 rounded-lg font-medium transition ${
+                                    authMode === 'login' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600'
+                                }`}
+                            >
+                                Login
+                            </button>
+                            <button
+                                onClick={() => setAuthMode('signup')}
+                                className={`flex-1 py-3 rounded-lg font-medium transition ${
+                                    authMode === 'signup' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600'
+                                }`}
+                            >
+                                Sign Up
+                            </button>
+                        </div>
+
+                        <form onSubmit={authMode === 'login' ? handleLogin : handleSignup} className="space-y-4">
+                            {authMode === 'signup' && (
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                                    <input
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                                        required
+                                    />
+                                </div>
+                            )}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                                    required
+                                />
+                            </div>
+                            {error && (
+                                <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm">{error}</div>
+                            )}
+                            <button
+                                type="submit"
+                                className="w-full bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700"
+                            >
+                                {authMode === 'login' ? 'Login' : 'Create Account'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
         };
 
-        const HomeworkApp = ({ user, onLogout }) => {
+        const MainApp = ({ user }) => {
             const [activeTab, setActiveTab] = useState('home');
             const [tasks, setTasks] = useState([]);
             const [teacherTasks, setTeacherTasks] = useState([]);
-            const [loading, setLoading] = useState(true);
+            const [subjects, setSubjects] = useState(['Mathematics', 'English', 'Science', 'History', 'Art', 'Physical Education']);
+            const [streak, setStreak] = useState(0);
+            const [showAddTask, setShowAddTask] = useState(false);
+            const [showAddSubject, setShowAddSubject] = useState(false);
+            const [showImageModal, setShowImageModal] = useState(false);
+            const [selectedImage, setSelectedImage] = useState(null);
+            const [currentMonth, setCurrentMonth] = useState(new Date());
+            const [selectedDate, setSelectedDate] = useState(null);
+            const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+            const [deleteTarget, setDeleteTarget] = useState(null);
+            const [deleteType, setDeleteType] = useState('');
+            const [expandedTask, setExpandedTask] = useState(null);
             const [syncing, setSyncing] = useState(false);
+            const [newTask, setNewTask] = useState({
+                subject: '',
+                title: '',
+                dueDate: '',
+                priority: 'medium',
+                steps: ''
+            });
+            const [newSubject, setNewSubject] = useState('');
+
+            const subjectColors = {
+                'Mathematics': 'bg-blue-500',
+                'English': 'bg-purple-500',
+                'Science': 'bg-green-500',
+                'History': 'bg-yellow-500',
+                'Art': 'bg-pink-500',
+                'Physical Education': 'bg-orange-500'
+            };
+
+            const colorOptions = ['bg-blue-500', 'bg-purple-500', 'bg-green-500', 'bg-yellow-500', 'bg-pink-500', 'bg-orange-500', 'bg-red-500', 'bg-teal-500', 'bg-indigo-500', 'bg-cyan-500'];
+
+            const getSubjectColor = (subject) => {
+                return subjectColors[subject] || colorOptions[subjects.indexOf(subject) % colorOptions.length];
+            };
 
             useEffect(() => {
-                loadLocalTasks();
+                loadLocalData();
                 loadTeacherTasks();
             }, []);
 
@@ -204,12 +252,24 @@
                 lucide.createIcons();
             });
 
-            const loadLocalTasks = () => {
-                const saved = localStorage.getItem(`tasks_${user.uid}`);
-                if (saved) {
-                    setTasks(JSON.parse(saved));
-                }
-                setLoading(false);
+            useEffect(() => {
+                saveLocalData();
+            }, [tasks, subjects, streak]);
+
+            const loadLocalData = () => {
+                const savedTasks = localStorage.getItem(`tasks_${user.uid}`);
+                const savedSubjects = localStorage.getItem(`subjects_${user.uid}`);
+                const savedStreak = localStorage.getItem(`streak_${user.uid}`);
+                
+                if (savedTasks) setTasks(JSON.parse(savedTasks));
+                if (savedSubjects) setSubjects(JSON.parse(savedSubjects));
+                if (savedStreak) setStreak(parseInt(savedStreak));
+            };
+
+            const saveLocalData = () => {
+                localStorage.setItem(`tasks_${user.uid}`, JSON.stringify(tasks));
+                localStorage.setItem(`subjects_${user.uid}`, JSON.stringify(subjects));
+                localStorage.setItem(`streak_${user.uid}`, streak.toString());
             };
 
             const loadTeacherTasks = () => {
@@ -226,7 +286,7 @@
                 return unsubscribe;
             };
 
-            const syncWithTeacher = async () => {
+            const syncWithTeacher = () => {
                 setSyncing(true);
                 setTimeout(() => setSyncing(false), 1000);
             };
@@ -241,153 +301,961 @@
                         submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         status: 'submitted',
                         completedSteps: task.completedSteps || [],
-                        notes: 'Completed all steps'
+                        proof: task.proof || null,
+                        notes: 'Completed all requirements'
                     });
+                    
+                    // Mark as completed locally
+                    setTeacherTasks(teacherTasks.map(t => 
+                        t.id === task.id ? { ...t, completed: true, submitted: true } : t
+                    ));
+                    
+                    setStreak(streak + 1);
                     alert('✅ Submitted to teacher successfully!');
                 } catch (err) {
                     alert('Error submitting: ' + err.message);
                 }
             };
 
-            const allTasks = [...tasks, ...teacherTasks].sort((a, b) => {
-                const priorityOrder = { high: 3, medium: 2, low: 1 };
-                return priorityOrder[b.priority] - priorityOrder[a.priority];
-            });
-
-            const stats = {
-                total: allTasks.length,
-                completed: allTasks.filter(t => t.completed).length,
-                pending: allTasks.filter(t => !t.completed).length,
-                fromTeacher: teacherTasks.length
+            const addSubject = () => {
+                if (newSubject && !subjects.includes(newSubject)) {
+                    setSubjects([...subjects, newSubject]);
+                    setNewSubject('');
+                    setShowAddSubject(false);
+                }
             };
 
-            if (loading) {
-                return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-            }
+            const deleteSubject = (subjectToDelete) => {
+                const hasActiveTasks = [...tasks, ...teacherTasks].some(task => task.subject === subjectToDelete);
+                if (hasActiveTasks) {
+                    alert('Cannot delete subject with active tasks');
+                    return;
+                }
+                setDeleteTarget(subjectToDelete);
+                setDeleteType('subject');
+                setShowDeleteConfirm(true);
+            };
+
+            const confirmDeleteSubject = () => {
+                setSubjects(subjects.filter(s => s !== deleteTarget));
+                setShowDeleteConfirm(false);
+                setDeleteTarget(null);
+                setDeleteType('');
+            };
+
+            const addTask = () => {
+                if (newTask.subject && newTask.title && newTask.dueDate) {
+                    const stepList = newTask.steps 
+                        ? newTask.steps.split(',').map(s => s.trim()).filter(s => s)
+                        : [];
+                    
+                    setTasks([...tasks, {
+                        id: Date.now(),
+                        subject: newTask.subject,
+                        title: newTask.title,
+                        dueDate: newTask.dueDate,
+                        priority: newTask.priority,
+                        completed: false,
+                        proof: null,
+                        steps: stepList,
+                        completedSteps: [],
+                        fromTeacher: false
+                    }]);
+                    setNewTask({ subject: '', title: '', dueDate: '', priority: 'medium', steps: '' });
+                    setShowAddTask(false);
+                }
+            };
+
+            const toggleStep = (taskId, step, isTeacherTask) => {
+                if (isTeacherTask) {
+                    setTeacherTasks(teacherTasks.map(task => {
+                        if (task.id === taskId) {
+                            const completedSteps = task.completedSteps?.includes(step)
+                                ? task.completedSteps.filter(s => s !== step)
+                                : [...(task.completedSteps || []), step];
+                            
+                            const allStepsCompleted = task.steps?.length > 0 && 
+                                                     completedSteps.length === task.steps.length;
+                            
+                            return { ...task, completedSteps, completed: allStepsCompleted };
+                        }
+                        return task;
+                    }));
+                } else {
+                    setTasks(tasks.map(task => {
+                        if (task.id === taskId) {
+                            const completedSteps = task.completedSteps.includes(step)
+                                ? task.completedSteps.filter(s => s !== step)
+                                : [...task.completedSteps, step];
+                            
+                            const allStepsCompleted = task.steps.length > 0 && 
+                                                     completedSteps.length === task.steps.length;
+                            
+                            if (allStepsCompleted && !task.completed) {
+                                setStreak(streak + 1);
+                            }
+                            
+                            return { ...task, completedSteps, completed: allStepsCompleted };
+                        }
+                        return task;
+                    }));
+                }
+            };
+
+            const uploadProof = (taskId, event, isTeacherTask) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        if (isTeacherTask) {
+                            setTeacherTasks(teacherTasks.map(task => {
+                                if (task.id === taskId) {
+                                    return { ...task, proof: reader.result };
+                                }
+                                return task;
+                            }));
+                        } else {
+                            setTasks(tasks.map(task => {
+                                if (task.id === taskId) {
+                                    const wasNotCompleted = !task.completed;
+                                    if (wasNotCompleted) setStreak(streak + 1);
+                                    return { ...task, proof: reader.result, completed: true };
+                                }
+                                return task;
+                            }));
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const triggerFileUpload = (taskId) => {
+                document.getElementById(`file-upload-${taskId}`).click();
+            };
+
+            const viewImage = (imageUrl) => {
+                setSelectedImage(imageUrl);
+                setShowImageModal(true);
+            };
+
+            const replaceProof = (taskId) => {
+                triggerFileUpload(taskId);
+            };
+
+            const deleteProof = (taskId, isTeacherTask) => {
+                setDeleteTarget({ taskId, isTeacherTask });
+                setDeleteType('proof');
+                setShowDeleteConfirm(true);
+            };
+
+            const confirmDeleteProof = () => {
+                const { taskId, isTeacherTask } = deleteTarget;
+                if (isTeacherTask) {
+                    setTeacherTasks(teacherTasks.map(task => 
+                        task.id === taskId ? { ...task, proof: null } : task
+                    ));
+                } else {
+                    setTasks(tasks.map(task => 
+                        task.id === taskId ? { ...task, proof: null, completed: false } : task
+                    ));
+                }
+                setShowDeleteConfirm(false);
+                setDeleteTarget(null);
+                setDeleteType('');
+            };
+
+            const deleteTask = (taskId) => {
+                setDeleteTarget(taskId);
+                setDeleteType('task');
+                setShowDeleteConfirm(true);
+            };
+
+            const confirmDeleteTask = () => {
+                setTasks(tasks.filter(task => task.id !== deleteTarget));
+                setShowDeleteConfirm(false);
+                setDeleteTarget(null);
+                setDeleteType('');
+            };
+
+            const cancelDelete = () => {
+                setShowDeleteConfirm(false);
+                setDeleteTarget(null);
+                setDeleteType('');
+            };
+
+            const handleLogout = () => {
+                auth.signOut();
+            };
+
+            const getDaysUntil = (dueDate) => {
+                const today = new Date();
+                const due = new Date(dueDate);
+                const diffTime = due - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays;
+            };
+
+            const getTaskStats = () => {
+                const allTasks = [...tasks, ...teacherTasks];
+                const total = allTasks.length;
+                const completed = allTasks.filter(t => t.completed).length;
+                const pending = total - completed;
+                const overdue = allTasks.filter(t => !t.completed && getDaysUntil(t.dueDate) < 0).length;
+                const inProgress = allTasks.filter(t => !t.completed && (t.completedSteps?.length > 0)).length;
+                const fromTeacher = teacherTasks.length;
+                return { total, completed, pending, overdue, inProgress, fromTeacher };
+            };
+
+            const getTaskProgress = (task) => {
+                if (!task.steps || task.steps.length === 0) return 0;
+                return (task.completedSteps?.length || 0) / task.steps.length;
+            };
+
+            const getTaskStatus = (task) => {
+                const progress = getTaskProgress(task);
+                if (task.completed) return { label: 'Completed', color: 'text-green-600', bg: 'bg-green-100' };
+                if (progress === 0) return { label: 'Not Started', color: 'text-gray-600', bg: 'bg-gray-100' };
+                if (progress < 1) return { label: 'In Progress', color: 'text-yellow-600', bg: 'bg-yellow-100' };
+                return { label: 'Completed', color: 'text-green-600', bg: 'bg-green-100' };
+            };
+
+            // Calendar functions
+            const getDaysInMonth = (date) => {
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                const startingDayOfWeek = firstDay.getDay();
+                return { daysInMonth, startingDayOfWeek };
+            };
+
+            const getTasksForDate = (date) => {
+                const dateStr = date.toISOString().split('T')[0];
+                return [...tasks, ...teacherTasks].filter(task => task.dueDate === dateStr);
+            };
+
+            const previousMonth = () => {
+                setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
+            };
+
+            const nextMonth = () => {
+                setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
+            };
+
+            const formatMonthYear = (date) => {
+                return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            };
+
+            const isToday = (date) => {
+                const today = new Date();
+                return date.getDate() === today.getDate() &&
+                       date.getMonth() === today.getMonth() &&
+                       date.getFullYear() === today.getFullYear();
+            };
+
+            const stats = getTaskStats();
+            const allTasks = [...tasks, ...teacherTasks].sort((a, b) => {
+                const priorityOrder = { high: 3, medium: 2, low: 1 };
+                const priorityDiff = priorityOrder[b.priority] - priorityOrder[a.priority];
+                if (priorityDiff === 0) {
+                    return new Date(a.dueDate) - new Date(b.dueDate);
+                }
+                return priorityDiff;
+            });
 
             return (
                 <div className="max-w-md mx-auto bg-gray-50 min-h-screen pb-20">
                     {/* Header */}
                     <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-b-3xl shadow-lg">
-                        <div className="flex justify-between items-center mb-4">
+                        <div className="flex justify-between items-center mb-6">
                             <div>
                                 <h1 className="text-2xl font-bold">TaskTrack</h1>
                                 <p className="text-sm opacity-90">Welcome, {user.displayName}!</p>
                             </div>
-                            <button
-                                onClick={onLogout}
-                                className="bg-white bg-opacity-20 px-4 py-2 rounded-lg text-sm hover:bg-opacity-30"
-                            >
-                                Logout
-                            </button>
+                            <div className="flex items-center gap-3">
+                                <div className="bg-white bg-opacity-20 px-3 py-2 rounded-lg flex items-center gap-2">
+                                    <Flame />
+                                    <span className="font-bold">{streak}</span>
+                                </div>
+                                <button
+                                    onClick={handleLogout}
+                                    className="bg-white bg-opacity-20 px-3 py-2 rounded-lg text-xs hover:bg-opacity-30"
+                                >
+                                    Logout
+                                </button>
+                            </div>
                         </div>
-
-                        <div className="grid grid-cols-4 gap-2">
-                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center">
+                        
+                        <div className="grid grid-cols-4 gap-3">
+                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center backdrop-blur-sm">
                                 <div className="text-2xl font-bold">{stats.total}</div>
-                                <div className="text-xs">Total</div>
+                                <div className="text-xs opacity-90">Total</div>
                             </div>
-                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center">
+                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center backdrop-blur-sm">
                                 <div className="text-2xl font-bold">{stats.fromTeacher}</div>
-                                <div className="text-xs">From Teacher</div>
+                                <div className="text-xs opacity-90">Teacher</div>
                             </div>
-                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center">
+                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center backdrop-blur-sm">
                                 <div className="text-2xl font-bold">{stats.completed}</div>
-                                <div className="text-xs">Done</div>
+                                <div className="text-xs opacity-90">Done</div>
                             </div>
-                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center">
-                                <div className="text-2xl font-bold">{stats.pending}</div>
-                                <div className="text-xs">Pending</div>
+                            <div className="bg-white bg-opacity-20 rounded-xl p-3 text-center backdrop-blur-sm">
+                                <div className="text-2xl font-bold text-red-200">{stats.overdue}</div>
+                                <div className="text-xs opacity-90">Urgent</div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Sync Button */}
+                    {/* Main Content */}
                     <div className="p-4">
-                        <button
-                            onClick={syncWithTeacher}
-                            disabled={syncing}
-                            className="w-full bg-green-500 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 hover:bg-green-600 mb-4"
-                        >
-                            <Icon name={syncing ? "loader" : "refresh-cw"} />
-                            {syncing ? 'Syncing...' : 'Check for New Assignments'}
-                        </button>
+                        {activeTab === 'home' && (
+                            <>
+                                {/* Sync Button */}
+                                <button
+                                    onClick={syncWithTeacher}
+                                    disabled={syncing}
+                                    className="w-full bg-green-500 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 hover:bg-green-600 mb-4"
+                                >
+                                    <RefreshCw />
+                                    {syncing ? 'Syncing...' : 'Check for New Assignments'}
+                                </button>
 
-                        <h2 className="text-xl font-semibold text-gray-800 mb-4">My Assignments</h2>
+                                <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-xl font-semibold text-gray-800">My Tasks</h2>
+                                    <button 
+                                        onClick={() => setShowAddTask(true)}
+                                        className="bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 transition"
+                                    >
+                                        <Plus />
+                                    </button>
+                                </div>
 
-                        {allTasks.length === 0 && (
-                            <div className="bg-white rounded-2xl p-8 shadow-md text-center text-gray-500">
-                                No assignments yet. Check for new assignments from your teacher!
-                            </div>
+                                {allTasks.length === 0 && (
+                                    <div className="bg-white rounded-2xl p-8 shadow-md text-center">
+                                        <Target />
+                                        <p className="text-gray-500 mt-4">No assignments yet. Add one or check for teacher assignments!</p>
+                                    </div>
+                                )}
+
+                                <div className="space-y-3">
+                                    {allTasks.map(task => {
+                                        const daysUntil = getDaysUntil(task.dueDate);
+                                        const isOverdue = daysUntil < 0 && !task.completed;
+                                        const isDueSoon = daysUntil <= 2 && daysUntil >= 0 && !task.completed;
+                                        const isCramAlert = daysUntil <= 2 && !task.completed;
+                                        const status = getTaskStatus(task);
+                                        const progress = getTaskProgress(task);
+
+                                        return (
+                                            <div 
+                                                key={task.id}
+                                                className={`bg-white rounded-2xl p-4 shadow-md border-l-4 ${
+                                                    task.completed ? 'opacity-60 border-green-500' : 
+                                                    isOverdue ? 'border-red-500' :
+                                                    isDueSoon ? 'border-yellow-500' :
+                                                    'border-indigo-500'
+                                                }`}
+                                            >
+                                                <div className="flex items-start justify-between mb-2">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                                            <span className={`${getSubjectColor(task.subject)} text-white text-xs px-2 py-1 rounded-full`}>
+                                                                {task.subject || 'General'}
+                                                            </span>
+                                                            {task.fromTeacher && (
+                                                                <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                                                                    <Check />
+                                                                    From Teacher
+                                                                </span>
+                                                            )}
+                                                            <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                                                                task.priority === 'high' ? 'bg-red-100 text-red-700' :
+                                                                task.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
+                                                                'bg-green-100 text-green-700'
+                                                            }`}>
+                                                                {task.priority?.toUpperCase() || 'MEDIUM'}
+                                                            </span>
+                                                            <span className={`${status.bg} ${status.color} text-xs px-2 py-1 rounded-full font-medium`}>
+                                                                {status.label}
+                                                            </span>
+                                                        </div>
+                                                        <h3 className={`font-semibold text-gray-800 ${task.completed ? 'line-through' : ''}`}>
+                                                            {task.title}
+                                                        </h3>
+                                                        {task.description && (
+                                                            <p className="text-sm text-gray-600 mt-1">{task.description}</p>
+                                                        )}
+                                                    </div>
+                                                    {!task.fromTeacher && (
+                                                        <button 
+                                                            onClick={() => deleteTask(task.id)}
+                                                            className="text-gray-400 hover:text-red-500"
+                                                        >
+                                                            <Trash2 />
+                                                        </button>
+                                                    )}
+                                                </div>
+
+                                                {isCramAlert && (
+                                                    <div className="bg-red-50 border border-red-200 rounded-lg p-2 mb-3 flex items-center gap-2 text-red-700 text-sm">
+                                                        <AlertCircle />
+                                                        <span className="font-semibold">⚠️ CRAM ALERT!</span>
+                                                    </div>
+                                                )}
+
+                                                <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
+                                                    <div className="flex items-center gap-1">
+                                                        <Calendar />
+                                                        {task.dueDate}
+                                                    </div>
+                                                    <div className={`flex items-center gap-1 ${
+                                                        isOverdue ? 'text-red-600 font-semibold' :
+                                                        isDueSoon ? 'text-yellow-600 font-semibold' :
+                                                        'text-gray-600'
+                                                    }`}>
+                                                        <Clock />
+                                                        {isOverdue ? `${Math.abs(daysUntil)} days overdue` :
+                                                         daysUntil === 0 ? 'Due today' :
+                                                         daysUntil === 1 ? 'Due tomorrow' :
+                                                         `${daysUntil} days left`}
+                                                    </div>
+                                                </div>
+
+                                                {task.steps && task.steps.length > 0 && (
+                                                    <div className="mb-3">
+                                                        <div className="flex justify-between text-xs text-gray-600 mb-1">
+                                                            <span>Progress</span>
+                                                            <span>{Math.round(progress * 100)}%</span>
+                                                        </div>
+                                                        <div className="w-full bg-gray-200 rounded-full h-2">
+                                                            <div 
+                                                                className={`h-2 rounded-full transition-all ${
+                                                                    progress === 1 ? 'bg-green-500' :
+                                                                    progress > 0 ? 'bg-yellow-500' :
+                                                                    'bg-gray-300'
+                                                                }`}
+                                                                style={{ width: `${progress * 100}%` }}
+                                                            ></div>
+                                                        </div>
+
+                                                        <button
+                                                            onClick={() => setExpandedTask(expandedTask === task.id ? null : task.id)}
+                                                            className="text-sm text-indigo-600 font-medium hover:underline mt-2"
+                                                        >
+                                                            {expandedTask === task.id ? '▼ Hide' : '▶'} Steps ({task.completedSteps?.length || 0}/{task.steps.length})
+                                                        </button>
+                                                        
+                                                        {expandedTask === task.id && (
+                                                            <div className="mt-2 space-y-2 pl-2">
+                                                                {task.steps.map((step, idx) => (
+                                                                    <label key={idx} className="flex items-start gap-2 cursor-pointer">
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={task.completedSteps?.includes(step) || false}
+                                                                            onChange={() => toggleStep(task.id, step, task.fromTeacher)}
+                                                                            className="mt-1 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
+                                                                        />
+                                                                        <span className={`text-sm ${
+                                                                            task.completedSteps?.includes(step)
+                                                                                ? 'line-through text-gray-400' 
+                                                                                : 'text-gray-700'
+                                                                        }`}>
+                                                                            {step}
+                                                                        </span>
+                                                                    </label>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+
+                                                {!task.completed && !task.submitted && (
+                                                    <>
+                                                        <input
+                                                            id={`file-upload-${task.id}`}
+                                                            type="file"
+                                                            accept="image/*"
+                                                            capture="environment"
+                                                            onChange={(e) => uploadProof(task.id, e, task.fromTeacher)}
+                                                            className="hidden"
+                                                        />
+                                                        <button 
+                                                            onClick={() => triggerFileUpload(task.id)}
+                                                            className="w-full bg-indigo-50 text-indigo-600 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-indigo-100 transition mb-2"
+                                                        >
+                                                            <Camera />
+                                                            Upload Proof
+                                                        </button>
+                                                        
+                                                        {task.fromTeacher && task.proof && (
+                                                            <button
+                                                                onClick={() => submitToTeacher(task)}
+                                                                className="w-full bg-green-600 text-white py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-green-700"
+                                                            >
+                                                                <Send />
+                                                                Submit to Teacher
+                                                            </button>
+                                                        )}
+                                                    </>
+                                                )}
+                                                
+                                                {(task.completed || task.submitted) && task.proof && (
+                                                    <div className="space-y-2">
+                                                        <div className="bg-green-50 text-green-700 py-2 px-3 rounded-lg text-sm flex items-center justify-between">
+                                                            <div className="flex items-center gap-2">
+                                                                <Check />
+                                                                {task.submitted ? 'Submitted to teacher' : 'Proof uploaded'}
+                                                            </div>
+                                                            {!task.submitted && (
+                                                                <div className="flex gap-2">
+                                                                    <button
+                                                                        onClick={() => replaceProof(task.id)}
+                                                                        className="text-green-700 hover:text-green-900"
+                                                                        title="Replace proof"
+                                                                    >
+                                                                        <RefreshCw />
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={() => deleteProof(task.id, task.fromTeacher)}
+                                                                        className="text-green-700 hover:text-red-600"
+                                                                        title="Delete proof"
+                                                                    >
+                                                                        <Trash2 />
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        {task.proof !== 'uploaded' && (
+                                                            <div className="relative">
+                                                                <img 
+                                                                    src={task.proof} 
+                                                                    alt="Homework proof"
+                                                                    className="w-full h-32 object-cover rounded-lg border border-gray-200 cursor-pointer"
+                                                                    onClick={() => viewImage(task.proof)}
+                                                                />
+                                                                <button
+                                                                    onClick={() => viewImage(task.proof)}
+                                                                    className="absolute top-2 right-2 bg-white bg-opacity-90 p-2 rounded-full shadow-lg hover:bg-opacity-100"
+                                                                >
+                                                                    <Eye />
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </>
                         )}
 
-                        <div className="space-y-3">
-                            {allTasks.map(task => (
-                                <div key={task.id} className="bg-white rounded-2xl p-4 shadow-md">
-                                    <div className="flex items-start justify-between mb-2">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                                <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
-                                                    {task.subject || 'General'}
-                                                </span>
-                                                {task.fromTeacher && (
-                                                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                                                        <Icon name="user-check" />
-                                                        From Teacher
-                                                    </span>
+                        {activeTab === 'subjects' && (
+                            <>
+                                <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-xl font-semibold text-gray-800">By Subject</h2>
+                                    <button 
+                                        onClick={() => setShowAddSubject(true)}
+                                        className="bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 transition"
+                                    >
+                                        <Plus />
+                                    </button>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {subjects.map(subject => {
+                                        const subjectTasks = allTasks.filter(t => t.subject === subject);
+                                        const completedCount = subjectTasks.filter(t => t.completed).length;
+                                        
+                                        return (
+                                            <div 
+                                                key={subject}
+                                                className="bg-white rounded-2xl p-4 shadow-md relative"
+                                            >
+                                                {subjectTasks.length === 0 && (
+                                                    <button 
+                                                        onClick={() => deleteSubject(subject)}
+                                                        className="absolute top-2 right-2 text-gray-400 hover:text-red-500"
+                                                    >
+                                                        <Trash2 />
+                                                    </button>
                                                 )}
-                                                <span className={`text-xs px-2 py-1 rounded-full ${
-                                                    task.priority === 'high' ? 'bg-red-100 text-red-700' :
-                                                    task.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                                                    'bg-green-100 text-green-700'
-                                                }`}>
-                                                    {task.priority?.toUpperCase() || 'MEDIUM'}
-                                                </span>
+                                                <div className={`${getSubjectColor(subject)} w-12 h-12 rounded-full flex items-center justify-center mb-3`}>
+                                                    <BookOpen />
+                                                </div>
+                                                <h3 className="font-semibold text-gray-800 mb-1">{subject}</h3>
+                                                <p className="text-sm text-gray-600">
+                                                    {completedCount}/{subjectTasks.length} completed
+                                                </p>
                                             </div>
-                                            <h3 className="font-semibold text-gray-800">{task.title}</h3>
-                                            {task.description && (
-                                                <p className="text-sm text-gray-600 mt-1">{task.description}</p>
+                                        );
+                                    })}
+                                </div>
+                            </>
+                        )}
+
+                        {activeTab === 'calendar' && (
+                            <>
+                                <div className="bg-white rounded-2xl p-4 shadow-md mb-4">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <button 
+                                            onClick={previousMonth}
+                                            className="p-2 hover:bg-gray-100 rounded-lg"
+                                        >
+                                            <ChevronLeft />
+                                        </button>
+                                        <h2 className="text-lg font-semibold text-gray-800">
+                                            {formatMonthYear(currentMonth)}
+                                        </h2>
+                                        <button 
+                                            onClick={nextMonth}
+                                            className="p-2 hover:bg-gray-100 rounded-lg"
+                                        >
+                                            <ChevronRight />
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-7 gap-1 mb-2">
+                                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                                            <div key={day} className="text-center text-xs font-semibold text-gray-600 py-2">
+                                                {day}
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="grid grid-cols-7 gap-1">
+                                        {(() => {
+                                            const { daysInMonth, startingDayOfWeek } = getDaysInMonth(currentMonth);
+                                            const days = [];
+                                            
+                                            for (let i = 0; i < startingDayOfWeek; i++) {
+                                                days.push(<div key={`empty-${i}`} className="aspect-square"></div>);
+                                            }
+                                            
+                                            for (let day = 1; day <= daysInMonth; day++) {
+                                                const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+                                                const tasksForDay = getTasksForDate(date);
+                                                const hasOverdue = tasksForDay.some(t => !t.completed && getDaysUntil(t.dueDate) < 0);
+                                                const hasPending = tasksForDay.some(t => !t.completed);
+                                                const allCompleted = tasksForDay.length > 0 && tasksForDay.every(t => t.completed);
+                                                
+                                                days.push(
+                                                    <button
+                                                        key={day}
+                                                        onClick={() => setSelectedDate(date)}
+                                                        className={`aspect-square p-1 rounded-lg text-sm relative ${
+                                                            isToday(date) ? 'bg-indigo-600 text-white font-bold' :
+                                                            selectedDate && selectedDate.toDateString() === date.toDateString() ? 'bg-indigo-100 text-indigo-600 font-semibold' :
+                                                            'hover:bg-gray-100'
+                                                        }`}
+                                                    >
+                                                        <div>{day}</div>
+                                                        {tasksForDay.length > 0 && (
+                                                            <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 flex gap-0.5">
+                                                                {hasOverdue ? (
+                                                                    <div className="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
+                                                                ) : hasPending ? (
+                                                                    <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full"></div>
+                                                                ) : allCompleted ? (
+                                                                    <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                                                                ) : null}
+                                                            </div>
+                                                        )}
+                                                    </button>
+                                                );
+                                            }
+                                            
+                                            return days;
+                                        })()}
+                                    </div>
+
+                                    <div className="flex items-center justify-center gap-4 mt-4 text-xs">
+                                        <div className="flex items-center gap-1">
+                                            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                                            <span className="text-gray-600">Overdue</span>
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                            <span className="text-gray-600">Pending</span>
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                            <span className="text-gray-600">Complete</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {selectedDate && (
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                                            Tasks for {selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                        </h3>
+                                        <div className="space-y-3">
+                                            {getTasksForDate(selectedDate).length === 0 ? (
+                                                <div className="bg-white rounded-2xl p-6 shadow-md text-center text-gray-500">
+                                                    No tasks for this day
+                                                </div>
+                                            ) : (
+                                                getTasksForDate(selectedDate).map(task => {
+                                                    const status = getTaskStatus(task);
+                                                    return (
+                                                        <div 
+                                                            key={task.id}
+                                                            className="bg-white rounded-2xl p-4 shadow-md"
+                                                        >
+                                                            <div className="flex items-center gap-2 mb-2 flex-wrap">
+                                                                <span className={`${getSubjectColor(task.subject)} text-white text-xs px-2 py-1 rounded-full`}>
+                                                                    {task.subject}
+                                                                </span>
+                                                                {task.fromTeacher && (
+                                                                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                                                                        From Teacher
+                                                                    </span>
+                                                                )}
+                                                                <span className={`${status.bg} ${status.color} text-xs px-2 py-1 rounded-full font-medium`}>
+                                                                    {status.label}
+                                                                </span>
+                                                            </div>
+                                                            <h4 className={`font-semibold text-gray-800 ${task.completed ? 'line-through' : ''}`}>
+                                                                {task.title}
+                                                            </h4>
+                                                            {task.steps && task.steps.length > 0 && (
+                                                                <p className="text-sm text-gray-600 mt-1">
+                                                                    {task.completedSteps?.length || 0}/{task.steps.length} steps completed
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })
                                             )}
                                         </div>
                                     </div>
+                                )}
+                            </>
+                        )}
+                    </div>
 
-                                    <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-                                        <Icon name="calendar" />
-                                        <span>Due: {task.dueDate}</span>
+                    {/* Modals */}
+                    {showAddTask && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-end justify-center z-50">
+                            <div className="bg-white w-full max-w-md rounded-t-3xl p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
+                                <h2 className="text-xl font-bold text-gray-800 mb-4">Add New Task</h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                        <select 
+                                            value={newTask.subject}
+                                            onChange={(e) => setNewTask({...newTask, subject: e.target.value})}
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        >
+                                            <option value="">Select subject</option>
+                                            {subjects.map(s => <option key={s} value={s}>{s}</option>)}
+                                        </select>
                                     </div>
 
-                                    {task.steps && task.steps.length > 0 && (
-                                        <div className="mb-3">
-                                            <p className="text-sm font-medium text-gray-700 mb-2">Steps:</p>
-                                            <ul className="space-y-1">
-                                                {task.steps.map((step, idx) => (
-                                                    <li key={idx} className="text-sm text-gray-600 flex items-start gap-2">
-                                                        <Icon name="check-circle" />
-                                                        {step}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Task Title</label>
+                                        <input 
+                                            type="text"
+                                            value={newTask.title}
+                                            onChange={(e) => setNewTask({...newTask, title: e.target.value})}
+                                            placeholder="Enter task description"
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        />
+                                    </div>
 
-                                    {task.fromTeacher && !task.completed && (
-                                        <button
-                                            onClick={() => submitToTeacher(task)}
-                                            className="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2"
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+                                        <input 
+                                            type="date"
+                                            value={newTask.dueDate}
+                                            onChange={(e) => setNewTask({...newTask, dueDate: e.target.value})}
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                                        <div className="flex gap-2">
+                                            {['low', 'medium', 'high'].map(p => (
+                                                <button
+                                                    key={p}
+                                                    type="button"
+                                                    onClick={() => setNewTask({...newTask, priority: p})}
+                                                    className={`flex-1 py-2 rounded-lg capitalize ${
+                                                        newTask.priority === p 
+                                                            ? 'bg-indigo-600 text-white' 
+                                                            : 'bg-gray-100 text-gray-700'
+                                                    }`}
+                                                >
+                                                    {p}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                            Break into Steps (optional)
+                                        </label>
+                                        <textarea
+                                            value={newTask.steps}
+                                            onChange={(e) => setNewTask({...newTask, steps: e.target.value})}
+                                            placeholder="Read chapter, Practice Q1-10, Revise formulas (separate by comma)"
+                                            rows="3"
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        />
+                                        <p className="text-xs text-gray-500 mt-1">Separate each step with a comma</p>
+                                    </div>
+
+                                    <div className="flex gap-3 pt-2">
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setShowAddTask(false);
+                                                setNewTask({ subject: '', title: '', dueDate: '', priority: 'medium', steps: '' });
+                                            }}
+                                            className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium"
                                         >
-                                            <Icon name="send" />
-                                            Submit to Teacher
+                                            Cancel
                                         </button>
-                                    )}
-
-                                    {task.completed && (
-                                        <div className="bg-green-50 text-green-700 py-2 px-3 rounded-lg text-sm flex items-center gap-2">
-                                            <Icon name="check-circle" />
-                                            Completed
-                                        </div>
-                                    )}
+                                        <button 
+                                            type="button"
+                                            onClick={addTask}
+                                            className="flex-1 py-3 bg-indigo-600 text-white rounded-lg font-medium"
+                                        >
+                                            Add Task
+                                        </button>
+                                    </div>
                                 </div>
-                            ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {showAddSubject && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-end justify-center z-50">
+                            <div className="bg-white w-full max-w-md rounded-t-3xl p-6 animate-slide-up">
+                                <h2 className="text-xl font-bold text-gray-800 mb-4">Add New Subject</h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Subject Name</label>
+                                        <input 
+                                            type="text"
+                                            value={newSubject}
+                                            onChange={(e) => setNewSubject(e.target.value)}
+                                            placeholder="e.g., Chemistry, Geography"
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                        />
+                                    </div>
+
+                                    <div className="flex gap-3 pt-2">
+                                        <button 
+                                            onClick={() => {
+                                                setShowAddSubject(false);
+                                                setNewSubject('');
+                                            }}
+                                            className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button 
+                                            onClick={addSubject}
+                                            className="flex-1 py-3 bg-indigo-600 text-white rounded-lg font-medium"
+                                        >
+                                            Add Subject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showImageModal && selectedImage && (
+                        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4" onClick={() => setShowImageModal(false)}>
+                            <div className="relative w-full max-w-4xl">
+                                <button
+                                    onClick={() => {
+                                        setShowImageModal(false);
+                                        setSelectedImage(null);
+                                    }}
+                                    className="absolute -top-12 right-0 text-white bg-white bg-opacity-20 p-3 rounded-full hover:bg-opacity-30"
+                                >
+                                    <X />
+                                </button>
+                                <img 
+                                    src={selectedImage} 
+                                    alt="Full size proof"
+                                    className="w-full h-auto max-h-[80vh] object-contain rounded-lg"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {showDeleteConfirm && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white w-full max-w-sm rounded-2xl p-6 shadow-xl">
+                                <h3 className="text-xl font-bold text-gray-800 mb-3">
+                                    Confirm Delete
+                                </h3>
+                                <p className="text-gray-600 mb-6">
+                                    {deleteType === 'task' && 'Are you sure you want to delete this task? This action cannot be undone.'}
+                                    {deleteType === 'subject' && 'Are you sure you want to delete this subject? This action cannot be undone.'}
+                                    {deleteType === 'proof' && 'Are you sure you want to delete the uploaded proof? The task will be marked as incomplete.'}
+                                </p>
+                                <div className="flex gap-3">
+                                    <button
+                                        onClick={cancelDelete}
+                                        className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            if (deleteType === 'task') confirmDeleteTask();
+                                            else if (deleteType === 'subject') confirmDeleteSubject();
+                                            else if (deleteType === 'proof') confirmDeleteProof();
+                                        }}
+                                        className="flex-1 py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Bottom Navigation */}
+                    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-4 max-w-md mx-auto">
+                        <div className="flex justify-around">
+                            <button 
+                                onClick={() => setActiveTab('home')}
+                                className={`flex flex-col items-center gap-1 ${
+                                    activeTab === 'home' ? 'text-indigo-600' : 'text-gray-400'
+                                }`}
+                            >
+                                <Clock />
+                                <span className="text-xs font-medium">Tasks</span>
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('calendar')}
+                                className={`flex flex-col items-center gap-1 ${
+                                    activeTab === 'calendar' ? 'text-indigo-600' : 'text-gray-400'
+                                }`}
+                            >
+                                <Calendar />
+                                <span className="text-xs font-medium">Calendar</span>
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('subjects')}
+                                className={`flex flex-col items-center gap-1 ${
+                                    activeTab === 'subjects' ? 'text-indigo-600' : 'text-gray-400'
+                                }`}
+                            >
+                                <BookOpen />
+                                <span className="text-xs font-medium">Subjects</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -395,6 +1263,16 @@
         };
 
         ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
     </script>
 </body>
 </html>

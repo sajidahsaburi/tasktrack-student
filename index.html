@@ -407,23 +407,59 @@
                 if (file) {
                     const reader = new FileReader();
                     reader.onloadend = () => {
-                        if (isTeacherTask) {
-                            setTeacherTasks(teacherTasks.map(task => {
-                                if (task.id === taskId) {
-                                    return { ...task, proof: reader.result };
+                        // Compress image if too large
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            let width = img.width;
+                            let height = img.height;
+                            
+                            // Resize if image is too large
+                            const maxSize = 1200;
+                            if (width > maxSize || height > maxSize) {
+                                if (width > height) {
+                                    height = (height / width) * maxSize;
+                                    width = maxSize;
+                                } else {
+                                    width = (width / height) * maxSize;
+                                    height = maxSize;
                                 }
-                                return task;
-                            }));
-                        } else {
-                            setTasks(tasks.map(task => {
-                                if (task.id === taskId) {
-                                    const wasNotCompleted = !task.completed;
-                                    if (wasNotCompleted) setStreak(streak + 1);
-                                    return { ...task, proof: reader.result, completed: true };
-                                }
-                                return task;
-                            }));
-                        }
+                            }
+                            
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            
+                            // Compress to JPEG with quality 0.7 (reduces file size)
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                            
+                            // Check if still too large (Firestore limit ~1MB for base64)
+                            const sizeInBytes = (compressedDataUrl.length * 3) / 4;
+                            if (sizeInBytes > 900000) { // 900KB safety margin
+                                alert('⚠️ Image still too large after compression. Please use a smaller photo or lower resolution.');
+                                return;
+                            }
+                            
+                            if (isTeacherTask) {
+                                setTeacherTasks(teacherTasks.map(task => {
+                                    if (task.id === taskId) {
+                                        return { ...task, proof: compressedDataUrl };
+                                    }
+                                    return task;
+                                }));
+                            } else {
+                                setTasks(tasks.map(task => {
+                                    if (task.id === taskId) {
+                                        const wasNotCompleted = !task.completed;
+                                        if (wasNotCompleted) setStreak(streak + 1);
+                                        return { ...task, proof: compressedDataUrl, completed: true };
+                                    }
+                                    return task;
+                                }));
+                            }
+                        };
+                        img.src = reader.result;
                     };
                     reader.readAsDataURL(file);
                 }
